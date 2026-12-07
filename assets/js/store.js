@@ -296,9 +296,7 @@ export const Store = {
         plan,
         /* What the parent actually enrolled in. Locked by the rules after
            create: a student who could edit it would open the curriculum
-           for nothing — the same class of hole as writing your own plan.
-           Adding a Zema subject later goes through requestSubjects(),
-           which writes a REQUEST rather than this field. */
+           for nothing — the same class of hole as writing your own plan. */
         selectedSubjects: Array.isArray(selectedSubjects) ? selectedSubjects : [],
         role: 'student',
         paid: false,
@@ -780,18 +778,6 @@ export const Store = {
     return snaps.docs.map(d => ({ ...d.data(), uid: d.id }));
   },
 
-  /* Every outstanding "add a Zema subject" request. Admin only — the
-     rules let a teacher read one belonging to their own student, but the
-     unfiltered LIST is refused for anyone but an admin. */
-  async allSubjectRequests() {
-    const me = await this.current();
-    if (!me || me.role !== 'admin') throw new Error('ይህን ማየት የሚችሉት አስተዳዳሪ ብቻ ናቸው።');
-    try {
-      const snaps = await getDocs(collection(db, 'subjectRequests'));
-      return snaps.docs.map(d => ({ ...d.data(), uid: d.id }));
-    } catch (e) { return []; }
-  },
-
   /* Approval requires the subjects and parish to be confirmed, so it
      cannot be a single careless tap — see the two-step in admin.html.
      approvedBy/approvedAt record who let them in. */
@@ -1075,66 +1061,6 @@ export const Store = {
       await updateDoc(doc(db, 'users', studentUid(u), 'questions', questionId), { read: true });
       return true;
     } catch (e) { return false; }
-  },
-
-  /* ---------------- adding Zema subjects later ----------------
-
-     A parent asks; a teacher fulfils it once the $10 per subject is
-     actually paid. The parent never writes selectedSubjects — that is
-     the whole reason this collection exists rather than a checkbox that
-     edits the field directly. */
-  async requestSubjects(subjects) {
-    await ready();
-    const u = auth.currentUser;
-    if (!u) throw new Error('መጀመሪያ ይግቡ።');
-    if (!Array.isArray(subjects) || subjects.length === 0) {
-      throw new Error('ቢያንስ አንድ ትምህርት ይምረጡ።');
-    }
-    try {
-      await setDoc(doc(db, 'subjectRequests', studentUid(u)), {
-        uid: studentUid(u),
-        subjects,
-        status: 'pending',
-        requestedAt: serverTimestamp()
-      });
-    } catch (e) { fail(e); }
-    return true;
-  },
-
-  async subjectRequestOf(uid) {
-    try {
-      const snap = await getDoc(doc(db, 'subjectRequests', uid));
-      return snap.exists() ? snap.data() : null;
-    } catch (e) { return null; }
-  },
-
-  async mySubjectRequest() {
-    await ready();
-    const u = auth.currentUser;
-    return u ? this.subjectRequestOf(studentUid(u)) : null;
-  },
-
-  /* Grant subjects with their receipt in one atomic commit; a failed
-     financial write must never leave curriculum granted without a receipt. */
-  async fulfilSubjectRequest(uid, subjects, { amount = 0, guardianName, email } = {}) {
-    const me = await this.current();
-    if (!isStaff(me && me.role)) throw new Error('ይህን ማድረግ የሚችሉት መምህራን ብቻ ናቸው።');
-    const payment = Number(amount);
-    if (!Number.isFinite(payment) || payment < 0) {
-      throw new Error('ትክክለኛ የክፍያ መጠን ያስገቡ።');
-    }
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'users', uid), { selectedSubjects: subjects });
-    if (payment > 0) {
-      this._queueReceipt(batch, uid, {
-        amount: payment, periodUntil: '', subjects,
-        kind: 'subject-addon', guardianName, email, me
-      });
-    }
-    try { await batch.commit(); } catch (e) { fail(e); }
-    try { await deleteDoc(doc(db, 'subjectRequests', uid)); }
-    catch (e) { /* A leftover request must not undo a paid grant. */ }
-    return true;
   },
 
   /* ---------------- consent ----------------

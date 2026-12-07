@@ -35,11 +35,11 @@ const skip = (label, why) => {
   console.log(`  skip  ${label}\n        ${why}`);
 };
 
-console.log('\nBible is $50/month, $135 prepaid — and the SAVING is the assertion');
-check('monthly is $50', PRICING.bible.monthlyUSD, 50);
+console.log('\nBible is $60/month, $165 prepaid — and the SAVING is the assertion');
+check('monthly is $60', PRICING.bible.monthlyUSD, 60);
 check('the course runs three months', PRICING.bible.termMonths, 3);
-check('three months at the monthly rate is $150', PRICING.bible.termFullUSD, 150);
-check('prepaid is $135', PRICING.bible.termPrepaidUSD, 135);
+check('three months at the monthly rate is $180', PRICING.bible.termFullUSD, 180);
+check('prepaid is $165', PRICING.bible.termPrepaidUSD, 165);
 
 /* THE LOAD-BEARING ONE. The prepaid figure once stayed at $105 while the
    monthly price went $40 -> $50, and the term discount silently tripled
@@ -52,19 +52,19 @@ check('prepaid is $135', PRICING.bible.termPrepaidUSD, 135);
    editing the expected value, which is a decision someone has to write
    down. */
 check('the prepaid saving is $15', PRICING.bible.termSavingUSD, 15);
-check('which is 10% off the full term, not a third of it',
-  Math.round(PRICING.bible.termSavingUSD / PRICING.bible.termFullUSD * 100), 10);
+check('which is 8% off the full term rounded',
+  Math.round(PRICING.bible.termSavingUSD / PRICING.bible.termFullUSD * 100), 8);
 // and the saving must be DERIVED, or the page could advertise a discount
 // the recorded payment does not actually give
 check('the saving is the difference, not a typed-in number',
   PRICING.bible.termFullUSD - PRICING.bible.termPrepaidUSD, PRICING.bible.termSavingUSD);
-check('priceFor bible monthly', priceFor('bible'), 50);
-check('priceFor bible prepaid term', priceFor('bible', { prepaidTerm: true }), 135);
+check('priceFor bible monthly', priceFor('bible'), 60);
+check('priceFor bible prepaid term', priceFor('bible', { prepaidTerm: true }), 165);
 
 console.log('\nacceptance 2 + 3: Zema is flat, whatever is ticked');
 check('zema is $40', PRICING.zema.flatUSD, 40);
 check('priceFor zema', priceFor('zema'), 40);
-check('there are seven zema subjects to tick', subjectsFor('zema').length, 7);
+check('no retired subjects are offered', subjectsFor('zema').length, 0);
 
 /* Acceptance 2: Zema registration opens with every subject ticked.
 
@@ -290,9 +290,9 @@ check('the table names every region',
 check('no region overrides the base price yet',
   Object.values(PRICING.byRegion).filter(v => v !== null), []);
 check('so every region pays the base', REGION_IDS.map(r => priceFor('bible', { region: r })),
-  REGION_IDS.map(() => 50));
+  REGION_IDS.map(() => 60));
 check('an unknown region falls back to the base, it does not guess',
-  priceFor('bible', { region: 'ATLANTIS' }), 50);
+  priceFor('bible', { region: 'ATLANTIS' }), 60);
 check('and no region is consulted when none is given', priceFor('zema'), 40);
 
 console.log('\nlocal figures are approximate, and never the charge');

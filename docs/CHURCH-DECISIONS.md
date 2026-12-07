@@ -396,7 +396,7 @@ one change once the parish answers:
   not something a school may simply claim.
 
 **b) The earned titles.** Each subject awards a title, printed on the
-certificate as the thing the child is now called. There are twelve, one per
+certificate as the thing the child is now called. There are five, one per
 subject, and **a መምህር should name them — not a developer.** They are the
 language of a tradition, and they are what a family will read aloud.
 
@@ -407,20 +407,8 @@ language of a tradition, and they are what a family will read aloud.
 | የመጽሐፍ ቅዱስ ታሪክ | የታሪክ ዐዋቂ |
 | የቤተ ክርስቲያን ታሪክ | የአበው ታሪክ ዐዋቂ |
 | ክርስቲያናዊ ሥነ ምግባር | የመልካም ምግባር ባለቤት |
-| ውዳሴ ማርያም | የውዳሴ ማርያም ዘማሪ |
-| መዝሙረ ዳዊት | የመዝሙር ባለቤት |
-| አቋቋም | የአቋቋም ሰልጣኝ |
-| ጾመ ድጓ | የጾመ ድጓ ዘማሪ |
-| ምዕራፍ | የምዕራፍ ዐዋቂ |
-| ቅዳሴ | የቅዳሴ ዘማሪ |
-| ዝማሬ መዋሥዕት | የዝማሬ መዋሥዕት ዘማሪ |
 
-To be plain about where these came from: **the last four were written by a
-developer**, following the pattern of the ones above them, when the Zema
-curriculum was expanded to seven subjects. The other eight were written earlier
-in the project and have never been reviewed by anyone in the church either. So
-the honest position is that **none of the twelve carries a መምህር's approval**,
-and the four newest are simply the ones nobody has ever pretended did.
+None of these five titles has been reviewed by a መምህር.
 
 They can be kept, changed, or replaced wholesale. The point is that somebody
 qualified should look at the list before a child is handed one.
@@ -475,7 +463,7 @@ but **before the site is shown to families at all**.
 ### What changes once it is answered
 
 Three names are filled in, the signature block goes back into
-`assets/js/certificate.js`, and the twelve titles are confirmed or replaced.
+`assets/js/certificate.js`, and the five titles are confirmed or replaced.
 All of it is a data edit plus one small block of markup — no rebuild, no
 migration, and nothing already issued to correct, since none has been.
 

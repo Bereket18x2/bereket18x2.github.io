@@ -45,16 +45,11 @@ export const firebaseConfig = {
 export const PRICING = {
   bible: {
     track: 'bible',
-    monthlyUSD: 50,
+    monthlyUSD: 60,
     termMonths: 3,
-    /* Moved with the monthly price, deliberately. When monthly went
-       $40 -> $50 this stayed at $105 and the term discount silently
-       tripled from $15 to $45. $135 restores the $15 saving the original
-       $105-against-$120 offer made. tests/pricing.test.mjs asserts the
-       SAVING rather than the figure, so the next price change fails
-       loudly instead of quietly becoming a giveaway. */
-    termPrepaidUSD: 135,
-    get termFullUSD() { return this.monthlyUSD * this.termMonths; },   // 150
+    // Keep the three-month prepayment discount at $15.
+    termPrepaidUSD: 165,
+    get termFullUSD() { return this.monthlyUSD * this.termMonths; },   // 180
     get termSavingUSD() { return this.termFullUSD - this.termPrepaidUSD; } // 15
   },
   zema: {
@@ -604,7 +599,7 @@ export function addMonths(from, months) {
    write free text about their own understanding, and a parent reads both
    that and the teacher's answer. That is a new category of information
    about a minor, so it is a new text to agree to rather than a typo fix. */
-export const CONSENT_VERSION = '2026-11-03';
+export const CONSENT_VERSION = '2026-12-07';
 
 /* ---------------- certificate signatories — PARKED, UNUSED ----------------
 

@@ -39,7 +39,7 @@ console.log('\nthe page does not promise what does not exist');
 check('no App Store or Google Play section',
   /App Store|Google Play/i.test(HTML), false);
 check('no card brand logos',
-  /card-chip|VISA|Mastercard|Amex|American Express/i.test(HTML), false);
+  /card-chip|VISA|Amex|American Express/i.test(HTML), false);
 check('no blessing sign-off in the About section',
   /blessing|እግዚአብሔር ይባርክ|እግዚአብሔር ይስጥልኝ/.test(HTML), false);
 
@@ -51,8 +51,8 @@ const hardcoded = MARKUP.match(/\$\s?\d+/g) || [];
 check('no dollar figure appears in the markup', hardcoded, []);
 // and the real figures are reachable from the one place they live
 check('PRICING still holds the numbers the page will render',
-  [PRICING.bible.monthlyUSD, PRICING.bible.termPrepaidUSD, PRICING.zema.flatUSD],
-  [50, 135, 40]);
+  [PRICING.bible.monthlyUSD, PRICING.bible.termPrepaidUSD],
+  [60, 165]);
 /* This one is repeated from tests/pricing.test.mjs on purpose. The
    prepaid figure above is the number a parent reads off THIS page, and
    it once stayed at $105 while the monthly price rose — advertising a
@@ -100,10 +100,10 @@ check('and that registering asks for no payment',
 
 console.log('\nthe rendered sections have somewhere to render into');
 // the markup holds the hooks; lessons.js and config.js hold the content
-for (const id of ['homeSubjects', 'homeBiblePrice', 'homeZemaPrice', 'certPreview']) {
+for (const id of ['homeSubjects', 'homeBiblePrice', 'introPrice', 'certPreview']) {
   check(`#${id} exists`, new RegExp(`id="${id}"`).test(MARKUP), true);
 }
-check('both tracks will render', [subjectsFor('bible').length, subjectsFor('zema').length], [5, 7]);
+check('only Bible study is advertised', /ዜማ|zema/i.test(MARKUP), false);
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

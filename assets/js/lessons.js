@@ -82,19 +82,11 @@ export const SUBJECTS = [
   { id: 'betekrtarik', track: 'bible', num: '፬', am: 'የቤተ ክርስቲያን ታሪክ',   en: 'Church History',             badge: 'የአበው ታሪክ ዐዋቂ', descAm: '' },
   { id: 'sinemigbar',  track: 'bible', num: '፭', am: 'ክርስቲያናዊ ሥነ ምግባር',  en: 'Christian Conduct',          badge: 'የመልካም ምግባር ባለቤት', descAm: '' },
 
-  // ---- Zema — age 7 and up, no ceiling ----
-  { id: 'wudase',      track: 'zema',  num: '፩', am: 'ውዳሴ ማርያም',        en: 'Wudase Mariam',   badge: 'የውዳሴ ማርያም ዘማሪ', descAm: '' },
-  { id: 'mezmur',      track: 'zema',  num: '፪', am: 'መዝሙረ ዳዊት',        en: 'Mezmure Dawit',   badge: 'የመዝሙር ባለቤት', descAm: '' },
-  { id: 'aquaquam',    track: 'zema',  num: '፫', am: 'አቋቋም',            en: 'Aquaquam',        badge: 'የአቋቋም ሰልጣኝ', descAm: '' },
-  { id: 'tsomedigua',  track: 'zema',  num: '፬', am: 'ጾመ ድጓ',           en: 'Tsome Digua',     badge: 'የጾመ ድጓ ዘማሪ', descAm: '' },
-  { id: 'miraf',       track: 'zema',  num: '፭', am: 'ምዕራፍ',            en: 'Miraf',           badge: 'የምዕራፍ ዐዋቂ', descAm: '' },
-  { id: 'kidase',      track: 'zema',  num: '፮', am: 'ቅዳሴ',             en: 'Kidase',          badge: 'የቅዳሴ ዘማሪ', descAm: '' },
-  { id: 'zimare',      track: 'zema',  num: '፯', am: 'ዝማሬ መዋሥዕት',       en: 'Zimare Mewasit',  badge: 'የዝማሬ መዋሥዕት ዘማሪ', descAm: '' }
 ];
 
 /* ---------------- lessons ----------------
 
-   One so far. The other eleven subjects are still empty, which the
+   One so far. The other four subjects are still empty, which the
    pages handle — see the header.
 
    The shape, for whoever fills the rest in:

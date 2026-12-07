@@ -67,19 +67,6 @@
 
   <div id="jmError" class="note note--red" style="display:none;margin-bottom:20px"></div>
 
-  <!-- ---------------- the Zema view ----------------
-       Shown instead of the road for a child learning chant. No weeks,
-       no percentage, no badges — see the note in the module script. -->
-  <div id="jmZema" style="display:none">
-    <div class="panel" style="margin-bottom:18px">
-      <p class="eyebrow">የእኔ የዜማ ትምህርቶች</p>
-      <p class="muted small" style="margin:0">
-        ዜማ በመስማትና በመድገም የሚማር ነው። የየራስዎን ፍጥነት ይከተሉ — ቸኩሎ መጨረስ አያስፈልግም።
-      </p>
-    </div>
-    <div id="jmZemaList" class="grid-2"></div>
-  </div>
-
   <!-- ---------------- the Bible road ---------------- -->
   <div id="jmBody" style="display:none">
 
@@ -264,55 +251,8 @@ async function paint(u, Store) {
     return el;
   }
 
-  /* ---------------- Zema ----------------
-
-     A chant student does not get the road, and that is a judgement
-     about the subject rather than about effort.
-
-     Zema is learned by listening and repeating, over as long as it
-     takes. Parents buy subjects individually at one flat price rather
-     than a dated term, so there is no 24-week schedule to measure
-     against — a weekly percentage would be measuring a child against a
-     calendar nobody agreed to. And the failure mode is not a wrong
-     number: it is a child who sings a little worse each week because
-     the page keeps implying they are behind.
-
-     So: their subjects, and a way back into each one. No weeks, no
-     percentage, no badges, no streak, nothing to lose. */
-  if (track === 'zema') {
-    $('jmHeading').textContent = 'የእኔ የዜማ ትምህርቶች';
-    $('jmIntro').textContent = 'የመረጧቸው ትምህርቶች እዚህ አሉ።';
-
-    const chosen = Array.isArray(u.selectedSubjects) ? u.selectedSubjects : [];
-    const mine = subjectsFor('zema').filter(s => chosen.includes(s.id));
-    const host = $('jmZemaList');
-    host.textContent = '';
-
-    if (!mine.length) {
-      const p = document.createElement('p');
-      p.className = 'muted small';
-      p.textContent = 'ገና ትምህርት አልተመረጠም። ትምህርት ለመጨመር ከትምህርት ቤቱ ጋር ይነጋገሩ።';
-      host.appendChild(p);
-    }
-    for (const s of mine) {
-      const lessons = lessonsForSubject(s.id);
-      const next = lessons.find(l => !complete(progress[l.id]));
-
-      const card = document.createElement('div');
-      card.className = 'panel jm-zema-card';
-      const h = document.createElement('h3');
-      h.style.cssText = 'margin:0 0 6px;font-size:1.05rem';
-      h.textContent = s.am;
-      const note = document.createElement('p');
-      note.className = 'muted small';
-      note.style.margin = '0 0 12px';
-      note.textContent = lessons.length
-        ? (next ? 'የሚቀጥለው ትምህርት ዝግጁ ነው።' : 'ሁሉንም ትምህርቶች አዳምጠዋል።')
-        : 'ትምህርቶቹ በቅርቡ ይጫናሉ።';
-      card.append(h, note, videoButton(next, { big: false }));
-      host.appendChild(card);
-    }
-    $('jmZema').style.display = 'block';
+  if (track !== 'bible') {
+    location.replace('dashboard.html');
     return;
   }
 

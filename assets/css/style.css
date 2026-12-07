@@ -1445,3 +1445,21 @@ h1 { color: var(--text); }
   .shell.section { padding-inline: 16px; }
   .jm-wrap.panel { padding: 4px; }
 }
+
+/* Parent introduction and enrolment */
+.school-hero__copy p, .learning-path .learning-step p { font-size: 1.04rem; line-height: 1.9; }
+.school-hero__copy strong, .enrol-intro strong { color: var(--accent-text); }
+.learning-path .learning-step h3 { font-size: 1.16rem; line-height: 1.55; }
+.enrol-intro {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 24px; border-top: 3px double var(--accent);
+  margin-top: 24px; padding: 24px 4px 0;
+}
+.enrol-intro p { margin: 6px 0 14px; }
+.enrol-intro > :last-child { text-align: center; }
+#publicCourses, #publicPlans { grid-template-columns: 1fr; max-width: 760px; margin-inline: auto; }
+#trackList .course { display: block; cursor: default; }
+@media (max-width: 720px) {
+  .enrol-intro, .learning-path .grid-2 { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .enrol-intro .btn { width: 100%; }
+}

@@ -64,7 +64,7 @@
 
 <main id="main-content" class="shell section" style="max-width:600px">
   <p class="eyebrow" data-am="ምዝገባ" data-en="Registration">ምዝገባ</p>
-  <h1 style="font-size:2rem" data-am="መለያ ይክፈቱ" data-en="Create an account">መለያ ይክፈቱ</h1>
+  <h1 style="font-size:2rem" data-am="የወላጅ መለያ ይክፈቱ" data-en="Create a parent account">የወላጅ መለያ ይክፈቱ</h1>
 
   <form id="form" class="panel" novalidate>
 
@@ -92,22 +92,22 @@
     <!-- ============ PARENT / STUDENT ============ -->
     <div id="parentPane">
       <div class="harag harag--thin" style="margin:22px 0"></div>
-      <p class="eyebrow" style="margin-bottom:14px">የተማሪ መረጃ</p>
+      <p class="eyebrow" style="margin-bottom:14px">የልጅዎ መረጃ</p>
 
       <div class="field">
-        <label for="studentName">የተማሪው ሙሉ ስም</label>
+        <label for="studentName">የልጅዎ ሙሉ ስም</label>
         <input class="input" id="studentName" autocomplete="off">
         <p class="field-msg" id="studentNameMsg"></p>
       </div>
 
       <div class="field">
-        <label for="age">የተማሪው ዕድሜ</label>
+        <label for="age">የልጅዎ ዕድሜ</label>
         <input class="input" id="age" type="number" min="1" max="120" step="1" inputmode="numeric">
         <p class="field-msg" id="ageMsg"></p>
       </div>
 
       <!-- Each course shows what the child will actually study, not just
-           a name and a price. The Zema subjects are tickable in place. -->
+           a name and a price. -->
       <!-- Country first: the price shown for each track depends on the
            region it resolves to, so a parent should not meet a figure
            before we know which one applies to them. Nothing is
@@ -143,8 +143,6 @@
       </div>
 
       <div class="field">
-        <label>የትምህርት ክፍል ይምረጡ</label>
-        <p class="help">ልጅዎ የሚማረውን ይምረጡ። ከታች የሚማራቸው ትምህርቶች ተዘርዝረዋል።</p>
         <div id="trackList" class="courses"></div>
         <!-- Stated next to the prices, not buried in the terms. The
              figure charged is the USD one; anything in local currency is
@@ -160,7 +158,7 @@
       </div>
 
       <!-- Bible: monthly or prepaid term -->
-      <div class="field" id="biblePlanField" hidden>
+      <div class="field" id="biblePlanField">
         <label>የክፍያ አማራጭ</label>
         <div id="biblePlan" class="tiers"></div>
       </div>
@@ -186,7 +184,7 @@
 
     <p id="err" class="note note--red" style="display:none"></p>
 
-    <button class="btn btn--gold btn--block" type="submit" style="margin-top:8px" id="submitBtn">መለያ ክፈት</button>
+    <button class="btn btn--gold btn--block" type="submit" style="margin-top:8px" id="submitBtn">የወላጅ መለያ ይክፈቱ</button>
     <p class="muted small" style="margin:14px 0 0">
       በመመዝገብዎ የትምህርት ቤቱን ሥርዓት እንደተቀበሉ ይቆጠራል። ክፍያ የሚጠየቀው ኢሜይልዎን ካረጋገጡ በኋላ ነው።
     </p>
@@ -220,10 +218,10 @@ const mark = (input, msgEl, result) => {
 };
 
 /* ---------------- track + pricing ---------------- */
-let chosenTrack = '';
+const chosenTrack = 'bible';
 let prepaidTerm = false;
 
-const B = PRICING.bible, Z = PRICING.zema;
+const B = PRICING.bible;
 
 /* Text a parent typed never reaches these, but a subject name from
    lessons.js does, and that file is edited by hand. Escaping keeps a
@@ -238,7 +236,7 @@ const descOf = (s) => s.descAm
   ? `<span class="course__desc">${esc(s.descAm)}</span>` : '';
 
 const bibleSubjects = subjectsFor('bible');
-const zemaSubjects = subjectsFor('zema');
+
 
 /* Bible: every subject is included, so they are listed rather than
    chosen. The three-month total and the prepaid saving are both stated
@@ -246,10 +244,9 @@ const zemaSubjects = subjectsFor('zema');
    the payment section to learn what the term actually costs. */
 const bibleCourse = `
   <div class="course" data-course="bible">
-    <input type="radio" name="track" value="bible" id="trackBible">
     <div class="course__body">
       <div class="course__head">
-        <label class="course__name" for="trackBible">${esc(TRACKS.bible.am)}</label>
+        <strong class="course__name">${esc(TRACKS.bible.am)}</strong>
         <span class="course__price">$${B.monthlyUSD}<small> / ወር</small></span>
       </div>
       <p class="course__approx" id="approxBible" hidden></p>
@@ -270,45 +267,7 @@ const bibleCourse = `
     </div>
   </div>`;
 
-/* Zema: the subjects are the choice, so they are ticked in place — all
-   of them, by default. The price is identical either way, which is
-   exactly why unticking has to be a deliberate act. */
-const zemaOpen = TRACKS.zema.enrollable;
-const zemaCourse = `
-  <div class="course${zemaOpen ? '' : ' course--closed'}" data-course="zema">
-    <input type="radio" name="track" value="zema" id="trackZema" ${zemaOpen ? '' : 'disabled'}>
-    <div class="course__body">
-      <div class="course__head">
-        <label class="course__name" for="trackZema">${esc(TRACKS.zema.am)}</label>
-        <span class="course__price">$${Z.flatUSD}</span>
-      </div>
-      <p class="course__approx" id="approxZema" hidden></p>
-      <p class="course__alt" style="margin:0">
-        የመረጡት ትምህርት ብዛት ምንም ይሁን ዋጋው አንድ ነው — አንዱንም ይምረጡ ሰባቱንም፣ <b>$${Z.flatUSD}</b>።
-      </p>
-      <span class="course__age">ዕድሜ ከ፯ ዓመት ጀምሮ</span>
-      ${zemaOpen ? '' : '<span class="pill pill--locked">ትምህርቶቹ ሲዘጋጁ ይከፈታል</span>'}
-      <div class="course__rule"></div>
-      <p class="course__lead" style="margin:0">የሚማራቸውን ይምረጡ — ሁሉም ተመርጠዋል፦</p>
-      <ul class="course__subjects" id="zemaSubjects">
-        ${zemaSubjects.map(s => `
-          <li class="course__subject">
-            <span class="course__geez">${esc(s.num)}</span>
-            <span>
-              <label class="course__tick">
-                <input type="checkbox" name="zemaSubject" value="${esc(s.id)}" checked
-                       ${zemaOpen ? '' : 'disabled'}>
-                <b>${esc(s.am)}</b>
-              </label>
-              ${descOf(s)}
-            </span>
-          </li>`).join('')}
-      </ul>
-      <p class="note small" id="zemaUntickNote" hidden style="margin:0"></p>
-    </div>
-  </div>`;
-
-$('trackList').innerHTML = bibleCourse + zemaCourse;
+$('trackList').innerHTML = bibleCourse;
 
 /* ---------------- country: a combobox ----------------
 
@@ -487,7 +446,6 @@ document.addEventListener('pointerdown', (e) => {
 function paintApprox() {
   const pairs = [
     ['approxBible', priceFor('bible', { region: chosenCountry?.region })],
-    ['approxZema',  priceFor('zema',  { region: chosenCountry?.region })]
   ];
   for (const [id, usd] of pairs) {
     const node = $(id);
@@ -529,36 +487,6 @@ $('biblePlan').innerHTML = `
     </span>
   </label>`;
 
-/* All seven ticked by default. The price is the same either way, so a
-   parent who unticks gains nothing today and pays $10 to undo it later —
-   unticking has to be a deliberate act, never an oversight. */
-const selectedZema = () =>
-  [...document.querySelectorAll('input[name="zemaSubject"]:checked')].map(i => i.value);
-
-function paintZemaNote() {
-  const missing = zemaSubjects.length - selectedZema().length;
-  const note = $('zemaUntickNote');
-  note.hidden = missing === 0;
-  if (missing > 0) {
-    note.textContent =
-      `ሁሉንም ${zemaSubjects.length} ትምህርቶች ቢመርጡም ዋጋው ተመሳሳይ $${Z.flatUSD} ነው። ` +
-      `አሁን ያልመረጡትን በኋላ ለመጨመር በአንዳንዱ $${Z.addSubjectUSD} ይከፍላሉ።`;
-  }
-}
-
-/* One listener for the whole chooser: the track radios and the Zema
-   ticks live in the same subtree now. */
-$('trackList').addEventListener('change', (e) => {
-  if (e.target.name === 'zemaSubject') { paintZemaNote(); return; }
-  if (e.target.name !== 'track') return;
-
-  chosenTrack = e.target.value;
-  $('biblePlanField').hidden = chosenTrack !== 'bible';
-  document.querySelectorAll('.course').forEach(c =>
-    c.classList.toggle('course--picked', c.dataset.course === chosenTrack));
-  $('trackMsg').textContent = '';
-  checkAge();
-});
 $('biblePlan').addEventListener('change', (e) => {
   if (e.target.name === 'biblePlan') prepaidTerm = e.target.value === 'term';
 });
@@ -626,7 +554,6 @@ $('form').addEventListener('submit', async (e) => {
   submitBtn.textContent = 'በመላክ ላይ…';
 
   try {
-    if (!chosenTrack) { throw new Error('እባክዎ የትምህርት ክፍሉን ይምረጡ።'); }
     /* Checked here as well as in store.js. The form is the courtesy;
        store.js is the boundary, and it derives `region` from the code
        rather than trusting anything this page sends. */
@@ -647,9 +574,7 @@ $('form').addEventListener('submit', async (e) => {
     const ageCheck = validateAge(v('age'), chosenTrack);
     if (!ageCheck.ok) throw new Error(ageCheck.message);
 
-    const subjects = chosenTrack === 'zema'
-      ? selectedZema()
-      : subjectsFor('bible').map(s => s.id);
+    const subjects = subjectsFor('bible').map(s => s.id);
     if (subjects.length === 0) throw new Error('ቢያንስ አንድ ትምህርት ይምረጡ።');
 
     const enrolled = await Store.createUser({

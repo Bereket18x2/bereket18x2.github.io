@@ -29,17 +29,11 @@ check('the five Bible subjects, in order',
   subjectsFor('bible').map(s => s.am),
   ['አምስቱ አዕማደ ምስጢራት', 'ሥርዓተ ቤተ ክርስቲያን', 'የመጽሐፍ ቅዱስ ታሪክ',
    'የቤተ ክርስቲያን ታሪክ', 'ክርስቲያናዊ ሥነ ምግባር']);
-check('the seven Zema subjects, in order',
-  subjectsFor('zema').map(s => s.am),
-  ['ውዳሴ ማርያም', 'መዝሙረ ዳዊት', 'አቋቋም', 'ጾመ ድጓ', 'ምዕራፍ', 'ቅዳሴ', 'ዝማሬ መዋሥዕት']);
-check('twelve subjects and no others', SUBJECTS.length, 12);
+check('only Bible subjects are offered', SUBJECTS.map(s => s.track), Array(5).fill('bible'));
 // ወንጌለ ዮሐንስ was removed from the Zema track; it must not survive anywhere
 check('ወንጌለ ዮሐንስ appears nowhere',
   SUBJECTS.some(s => s.am.includes('ወንጌለ ዮሐንስ') || s.id === 'wengele'), false);
-check('each track numbers itself from ፩',
-  [subjectsFor('bible')[0].num, subjectsFor('zema')[0].num], ['፩', '፩']);
-check('the numerals run to ፭ and ፯',
-  [subjectsFor('bible').at(-1).num, subjectsFor('zema').at(-1).num], ['፭', '፯']);
+check('Bible subject numbers', subjectsFor('bible').map(s => s.num), ['፩','፪','፫','፬','፭']);
 check('every lesson belongs to a real subject',
   LESSONS.every(l => !!subjectById(l.subject)), true);
 check('every lesson resolves to a track',
@@ -148,12 +142,12 @@ console.log('\nthe badge titles awaiting a መምህር are listed accurately');
   const absent = SUBJECTS.filter(s => !doc.includes(`| ${s.am} | ${s.badge} |`));
   check('every subject and its title appear in the decisions table',
     absent.map(s => `${s.am} / ${s.badge}`), []);
-  check('and the table lists no more than the twelve that exist',
+  check('and the table lists no more than the current subjects',
     (doc.match(/^\| [^|]*\| የ[^|]*\|$/gm) || []).length, SUBJECTS.length);
 }
 
 console.log('\nacceptance 3: subjects with no lessons stay a supported state');
-/* Eleven of the twelve subjects have no lessons and must keep saying
+/* Some subjects have no lessons and must keep saying
    "ትምህርቶቹ በቅርቡ ይጀምራሉ።" rather than rendering an empty box. Written
    against whatever the curriculum currently holds, so it keeps meaning
    something as lessons are added one at a time — and only stops
@@ -179,7 +173,7 @@ console.log('\nacceptance 3: subjects with no lessons stay a supported state');
   // the shipped state today, stated plainly so a change to it is visible
   check('exactly one subject has content so far', populated.length, 1);
   check('and it is አምስቱ አዕማደ ምስጢራት', populated[0].id, 'amestu');
-  check('leaving eleven empty', empty.length, 11);
+  check('the remaining subjects are empty', empty.length, SUBJECTS.length - populated.length);
 }
 
 console.log('\nthe duration rule is NOT widened to fit a long video');

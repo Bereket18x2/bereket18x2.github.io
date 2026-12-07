@@ -19,7 +19,7 @@ const dashboard = read('dashboard.html');
 const store = read('assets/js/store.js');
 
 check('changed privacy policy has new consent version',
-  CONSENT_VERSION === '2026-11-03');
+  CONSENT_VERSION === '2026-12-07');
 check('English policy identifies staff grades',
   consent.includes('staff independently assesses a lesson'));
 check('Amharic policy identifies teacher evaluations',

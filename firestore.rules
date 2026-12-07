@@ -322,24 +322,13 @@ service cloud.firestore {
                ])
             && request.resource.data.paid == false
             && request.resource.data.studySeconds == 0
-            && request.resource.data.track in ['bible', 'zema']
-            && request.resource.data.age is int
-            && ((request.resource.data.track == 'bible'
-                 && request.resource.data.age >= 7
-                 && request.resource.data.age <= 13)
-              || (request.resource.data.track == 'zema'
-                 && request.resource.data.age >= 7))
+            && request.resource.data.track == 'bible'
+            && ageMatchesTrack(request.resource.data)
             && request.resource.data.selectedSubjects is list
             && request.resource.data.selectedSubjects.size() > 0
-            && ((request.resource.data.track == 'bible'
-                 && request.resource.data.selectedSubjects.hasOnly([
-                    'amestu', 'sirate', 'meshaftarik', 'betekrtarik', 'sinemigbar'
-                 ]))
-              || (request.resource.data.track == 'zema'
-                 && request.resource.data.selectedSubjects.hasOnly([
-                    'wudase', 'mezmur', 'aquaquam', 'tsomedigua',
-                    'miraf', 'kidase', 'zimare'
-                 ])))
+            && request.resource.data.selectedSubjects.hasOnly([
+                 'amestu', 'sirate', 'meshaftarik', 'betekrtarik', 'sinemigbar'
+               ])
             && request.resource.data.plan in ['monthly', 'term']
             /* ISO 3166-1 alpha-2, and one of the six regions the school
                uses. The list is duplicated from REGIONS in config.js,
@@ -359,8 +348,7 @@ service cloud.firestore {
             && request.resource.data.teachesSubjects is list
             && request.resource.data.teachesSubjects.size() > 0
             && request.resource.data.teachesSubjects.hasOnly([
-                 'amestu', 'sirate', 'meshaftarik', 'betekrtarik', 'sinemigbar',
-                 'wudase', 'mezmur', 'aquaquam', 'tsomedigua', 'miraf', 'kidase', 'zimare'
+                 'amestu', 'sirate', 'meshaftarik', 'betekrtarik', 'sinemigbar'
                ])
             && request.resource.data.parish is string
           )
@@ -760,29 +748,10 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    /* A parent asking to add Zema subjects after enrolment, at $10 each.
-
-       This exists so that "add a subject" can be a button without
-       selectedSubjects being writable by the account that benefits from
-       it. The parent writes a REQUEST; a teacher or admin fulfils it by
-       writing selectedSubjects on the user document after the $10 is
-       actually paid. A student who forged this document straight to
-       `status: 'done'` would have granted themselves precisely nothing,
-       because nothing reads it to decide access.
-
-       One document per uid, so a parent cannot flood the collection. */
+    // Retired course requests remain readable to their original viewers.
     match /subjectRequests/{uid} {
       allow read: if isOwner(uid) || isAdmin() || isMyStudentByGet(uid);
-
-      allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['uid', 'subjects', 'status', 'requestedAt'])
-        && request.resource.data.uid == uid
-        && request.resource.data.status == 'pending'
-        && request.resource.data.subjects is list
-        && request.resource.data.subjects.size() > 0
-        && request.resource.data.requestedAt == request.time;
-
-      allow update, delete: if isAdmin() || isMyStudentByGet(uid);
+      allow write: if false;
     }
 
     /* ---------------- the money ----------------

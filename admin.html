@@ -89,9 +89,6 @@
       </button>
       <button class="tab" role="tab" data-tab="teachers" aria-selected="false">መምህራን</button>
       <button class="tab" role="tab" data-tab="students" aria-selected="false">ተማሪዎች</button>
-      <button class="tab" role="tab" data-tab="requests" aria-selected="false">
-        የትምህርት ጥያቄ <span class="count" id="cReq" hidden>0</span>
-      </button>
       <button class="tab" role="tab" data-tab="rejected" aria-selected="false">ያልተቀበሉ</button>
     </div>
 
@@ -147,15 +144,6 @@
             <tbody id="studentRows"></tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <!-- ============ zema subject add requests ============ -->
-    <section data-pane="requests" hidden>
-      <div class="panel">
-        <p class="eyebrow">ተጨማሪ የዜማ ትምህርት ጥያቄ</p>
-        <p class="muted small" style="margin:0 0 6px" id="reqIntro"></p>
-        <div id="reqList"></div>
       </div>
     </section>
 
@@ -218,18 +206,16 @@ if (me && me.role === 'admin') {
     $('msg').style.display = 'block';
   };
 
-  let pending = [], teachers = [], rejected = [], students = [], requests = [];
+  let pending = [], teachers = [], rejected = [], students = [];
 
   async function load() {
-    const [p, t, r, s, reqs] = await Promise.all([
+    const [p, t, r, s] = await Promise.all([
       Store.teachersByRole('pending_teacher'),
       Store.teachersByRole('teacher'),
       Store.teachersByRole('rejected'),
       Store.allUsers(),
-      Store.allSubjectRequests()
     ]);
     pending = p; teachers = t; rejected = r; students = s;
-    requests = reqs;
   }
 
   /* ---------------- tabs ---------------- */
@@ -477,80 +463,6 @@ if (me && me.role === 'admin') {
     sel.disabled = false;
   });
 
-  /* ---------------- zema subject requests ---------------- */
-  function renderRequests() {
-    badge($('cReq'), requests.length);
-    $('reqIntro').textContent =
-      `ወላጅ ከተመዘገበ በኋላ ትምህርት ሲጠይቅ እዚህ ይታያል። በአንዳንዱ $${PRICING.zema.addSubjectUSD}። ` +
-      'ክፍያው ከተፈጸመ በኋላ ብቻ ይክፈቱ — ማጽደቅ ትምህርቱን ወዲያውኑ ይከፍታል።';
-
-    const host = $('reqList');
-    if (!requests.length) {
-      host.innerHTML = '<p class="muted small" style="margin:12px 0 0">ጥያቄ የለም።</p>';
-      return;
-    }
-    host.innerHTML = requests.map(r => {
-      const s = students.find(x => x.uid === r.uid);
-      const want = Array.isArray(r.subjects) ? r.subjects : [];
-      const have = (s && Array.isArray(s.selectedSubjects)) ? s.selectedSubjects : [];
-      const when = toDate(r.requestedAt);
-      return `<div class="req">
-        <div class="between">
-          <b>${esc(s ? s.studentName : r.uid)}</b>
-          <span class="pill">$${priceToAddSubjects(want.length)}</span>
-        </div>
-        <dl>
-          <dt>ወላጅ</dt><dd>${esc(s ? `${s.guardianName ?? ''} · ${s.email ?? ''}` : '—')}</dd>
-          <dt>የጠየቁት</dt><dd>${esc(want.map(id => subjectById(id)?.am ?? id).join('፣ ') || '—')}</dd>
-          <dt>አሁን ያላቸው</dt><dd>${esc(have.map(id => subjectById(id)?.am ?? id).join('፣ ') || '—')}</dd>
-          <dt>የጠየቁበት</dt><dd>${when ? esc(when.toLocaleString()) : '—'}</dd>
-        </dl>
-        <div class="row" style="margin-top:10px">
-          <button class="btn btn--gold btn--sm" data-fulfil="${esc(r.uid)}">ክፍያ ደርሷል — ክፈት</button>
-          <button class="btn btn--ghost btn--sm" data-drop="${esc(r.uid)}">ጥያቄውን አስወግድ</button>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  $('reqList').addEventListener('click', async (e) => {
-    const fulfil = e.target.closest('button[data-fulfil]');
-    const drop = e.target.closest('button[data-drop]');
-    if (!fulfil && !drop) return;
-    const uid = (fulfil || drop).dataset.fulfil || (fulfil || drop).dataset.drop;
-    const req = requests.find(r => r.uid === uid);
-    const s = students.find(x => x.uid === uid);
-    if (!req) return;
-
-    if (drop) {
-      if (!confirm('ጥያቄውን ያስወግዱ? ትምህርቱ አይከፈትም።')) return;
-      try {
-        // no amount, so no receipt is written — nothing was paid
-        await Store.fulfilSubjectRequest(uid, (s && s.selectedSubjects) || []);
-        say('ጥያቄው ተወግዷል።', false);
-        await load(); renderAll();
-      } catch (ex) { say(ex.message, true); }
-      return;
-    }
-
-    const want = Array.isArray(req.subjects) ? req.subjects : [];
-    const total = priceToAddSubjects(want.length);
-    if (!confirm(`$${total} ተከፍሎ መሆኑን አረጋግጠዋል?\n\nከጫኑ በኋላ ትምህርቶቹ ወዲያውኑ ይከፈታሉ።`)) return;
-    // union, so fulfilling never removes a subject they already had
-    const merged = [...new Set([...((s && s.selectedSubjects) || []), ...want])];
-    try {
-      // the $10 buys curriculum, not more time — this writes a receipt to
-      // /payments and leaves paid/paidUntil alone
-      await Store.fulfilSubjectRequest(uid, merged, {
-        amount: total,
-        guardianName: s && s.guardianName,
-        email: s && s.email
-      });
-      say('ትምህርቶቹ ተከፍተዋል።', false);
-      await load(); renderAll();
-    } catch (ex) { say(ex.message, true); }
-  });
-
   /* ---------------- rejected ---------------- */
   function renderRejected() {
     $('rejectedRows').innerHTML = rejected.length ? rejected.map(t => {
@@ -567,7 +479,7 @@ if (me && me.role === 'admin') {
 
   function renderAll() {
     renderPending(); renderTeachers(); renderStudents();
-    renderRequests(); renderRejected();
+    renderRejected();
   }
   try {
     await load();

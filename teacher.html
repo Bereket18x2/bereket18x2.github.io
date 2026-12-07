@@ -548,7 +548,7 @@ if (me && (me.role === 'teacher' || me.role === 'admin')) {
       ? (prepaid
           ? `ሦስቱን ወር በአንድ ጊዜ፦ $${PRICING.bible.termPrepaidUSD} (ከ$${PRICING.bible.termFullUSD} ይልቅ)`
           : `በየወሩ፦ $${PRICING.bible.monthlyUSD}`)
-      : `የዜማ ትምህርት፦ $${PRICING.zema.flatUSD} — የመረጡት ትምህርት ብዛት ምንም ይሁን።`;
+      : "—";
 
     $('dUntil').value = addMonths(new Date(), termMonthsFor(open.track, { prepaidTerm: prepaid }));
 

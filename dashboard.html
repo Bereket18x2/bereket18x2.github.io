@@ -202,21 +202,6 @@
       <div id="earnedList"></div>
     </div>
 
-    <!-- ---------------- Zema: subjects available to add ----------------
-         The selection was fixed when the course started. Adding one now
-         costs $10, which is exactly why registration ticks every subject by
-         default and warns before any of them is unticked. -->
-    <div class="panel" id="addSubjectPanel" style="display:none;margin-top:26px">
-      <p class="eyebrow">ሌሎች የዜማ ትምህርቶች</p>
-      <p class="muted small" style="margin:0 0 14px" id="addSubjectIntro"></p>
-      <div id="addSubjectList" class="tiers"></div>
-      <p id="addSubjectMsg" class="note small" style="display:none;margin:14px 0 0"></p>
-      <div class="row" style="margin-top:14px">
-        <button class="btn btn--gold btn--sm" type="button" id="addSubjectBtn">ትምህርት መጨመር ጠይቅ</button>
-        <span class="muted small" id="addSubjectTotal"></span>
-      </div>
-    </div>
-
     <!-- ---------------- what the teacher has written ----------------
          Every note a teacher leaves about this child is readable here by
          the family. Nothing is recorded about a child that the parent
@@ -589,70 +574,6 @@ if (u) {
 
       row.append(left, btn);
       host.appendChild(row);
-    }
-  }
-
-  /* ---------------- Zema subjects available to add ----------------
-
-     The parent picks; the parent does NOT get selectedSubjects. This
-     writes a request that a teacher fulfils once the $10 per subject is
-     actually paid — the rules refuse a student's write to
-     selectedSubjects outright, which is the same class of hole as
-     writing your own plan or your own paidUntil. */
-  if (u.track === 'zema' && allowed.length) {
-    const missing = subjectsFor('zema').filter(s => !allowed.includes(s.id));
-    if (missing.length) {
-      $('addSubjectPanel').style.display = 'block';
-      $('addSubjectIntro').textContent =
-        `እነዚህን ትምህርቶች በምዝገባ ጊዜ አልመረጡም። አሁን መጨመር ይችላሉ — በአንዳንዱ $${PRICING.zema.addSubjectUSD}። ` +
-        `ጥያቄው ለመምህራን ይደርሳል፤ ክፍያው ከተፈጸመ በኋላ ትምህርቱ ይከፈታል።`;
-      $('addSubjectList').innerHTML = missing.map(s => `
-        <label class="tier">
-          <input type="checkbox" name="addSubject" value="${s.id}">
-          <span class="tier__body">
-            <span class="tier__head">
-              <b>${s.am}</b>
-              <span class="tier__price">$${PRICING.zema.addSubjectUSD}</span>
-            </span>
-          </span>
-        </label>`).join('');
-
-      const picked = () =>
-        [...document.querySelectorAll('input[name="addSubject"]:checked')].map(i => i.value);
-      const paintTotal = () => {
-        const n = picked().length;
-        $('addSubjectTotal').textContent = n
-          ? `${n} ትምህርት · በጠቅላላ $${priceToAddSubjects(n)}`
-          : '';
-      };
-      $('addSubjectList').addEventListener('change', paintTotal);
-
-      const addMsg = $('addSubjectMsg');
-      const sayAdd = (text, bad) => {
-        addMsg.textContent = text;
-        addMsg.className = bad ? 'note note--red small' : 'note small';
-        addMsg.style.display = 'block';
-      };
-
-      const pendingReq = await Store.mySubjectRequest();
-      if (pendingReq && pendingReq.status === 'pending') {
-        $('addSubjectBtn').disabled = true;
-        sayAdd('ጥያቄዎ ደርሶናል። መምህራን ካዩት በኋላ ትምህርቱ ይከፈታል።', false);
-      }
-
-      $('addSubjectBtn').addEventListener('click', async () => {
-        const want = picked();
-        if (!want.length) { sayAdd('ቢያንስ አንድ ትምህርት ይምረጡ።', true); return; }
-        $('addSubjectBtn').disabled = true;
-        try {
-          await Store.requestSubjects(want);
-          sayAdd(`ጥያቄዎ ተልኳል — ${want.length} ትምህርት · $${priceToAddSubjects(want.length)}። ` +
-                 'ክፍያውን ከትምህርት ቤቱ ጋር አስተካክለው መምህራን ይከፍቱልዎታል።', false);
-        } catch (ex) {
-          $('addSubjectBtn').disabled = false;
-          sayAdd(ex.message, true);
-        }
-      });
     }
   }
 

@@ -185,7 +185,7 @@ check('and zero implies none', [...demoCompletedSet(0)], []);
   check('no other uid is ever read', /progressOf\((?!u\.uid)/.test(code), false);
 }
 
-console.log('\nthe video is one tap away, and Zema is left alone');
+console.log('\nthe video is one tap away, for Bible study');
 {
   const page = readFileSync(new URL('../journey.html', import.meta.url), 'utf8');
   const code = page.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -199,10 +199,8 @@ console.log('\nthe video is one tap away, and Zema is left alone');
   check('there is a continue button above the map',
     page.includes('ትምህርቱን ቀጥል') || /jmContinueSlot/.test(page), true);
 
-  /* A Zema child sees no weeks, no percentage, no badges. */
-  check('the Zema view exists', /jmZemaList/.test(page), true);
-  check('and is chosen by track', /track === 'zema'/.test(code), true);
-  check('it returns before any week logic', /\$\('jmZema'\)\.style\.display = 'block';\s*return;/.test(code), true);
+  check('no retired course view remains', /jmZema|ዜማ/.test(page), false);
+  check('the road is limited to Bible study', /if \(track !== 'bible'\)\s*\{\s*location.replace\('dashboard.html'\);\s*return;/.test(code), true);
 
   check('the gender choice is offered on the page', /data-gender="girl"/.test(page), true);
   check('and stored only on the device', /localStorage\.setItem\(GENDER_KEY/.test(code), true);

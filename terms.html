@@ -55,7 +55,7 @@
 <div data-lang-block="am">
   <p class="eyebrow">የአገልግሎት ሁኔታዎች</p>
   <h1 style="font-size:2rem">የአገልግሎት ሁኔታዎች</h1>
-  <p class="muted small">የመጨረሻ ማሻሻያ፦ 2026-09-08 · እትም <span class="consent-version"></span></p>
+  <p class="muted small">የመጨረሻ ማሻሻያ፦ 2026-12-07 · እትም <span class="consent-version"></span></p>
 
   <h2>፩ · መለያው የማን ነው</h2>
   <p class="muted">
@@ -72,8 +72,7 @@
     ተጨማሪ ድጋፍ የሚያስፈልገው ተማሪ በዚሁ ክፍያ ውስጥ ይታገዛል፤ ተጨማሪ ክፍያ አይጠየቅም።
   </p>
   <p class="muted">
-    አሁን በካርድ የመክፈል አገልግሎት <b>ገና አልተጀመረም</b>። ክፍያው በቀጥታ ከትምህርት ቤቱ
-    ጋር ይመቻቻል፤ ከዚያም መምህራን መለያዎን ያረጋግጣሉ። ካርድ ቁጥር በዚህ ድረ-ገጽ ላይ
+    ክፍያውን በቤተ ክርስቲያኑ በኩል በማስተር ካርድ (Mastercard) መፈጸም ይችላሉ፤ ከዚያም መምህራን መለያዎን ያረጋግጣሉ። ካርድ ቁጥር በዚህ ድረ-ገጽ ላይ
     አይሰበሰብም።
   </p>
 
@@ -140,8 +139,7 @@
     no additional charge for needing support.
   </p>
   <p class="muted">
-    Card payment is <b>not yet active</b>. Payment is arranged directly with the
-    school, and teachers then confirm the account. Card numbers are never
+    The church accepts Mastercard directly. Teachers then confirm the account. Card numbers are never
     collected on this site.
   </p>
 
@@ -213,7 +211,7 @@
 </script>
 <script type="module">
 import { CONSENT_VERSION, PRICING, CHURCH_CONTACT } from '@config';
-import { TRACKS } from '@validators';
+
 import { subjectsFor } from '@lessons';
 document.querySelectorAll('.consent-version').forEach(el => { el.textContent = CONSENT_VERSION; });
 
@@ -221,35 +219,17 @@ document.querySelectorAll('.consent-version').forEach(el => { el.textContent = C
    a figure the site does not charge. Both Bible options are listed
    together with the saving stated, because a discount a parent has to
    compute themselves is not really being offered to them. */
-const B = PRICING.bible, Z = PRICING.zema;
-
-/* Counted from the curriculum, never written as a word. This row said
-   "one subject or all five" for a while after Zema grew to seven — the
-   terms are a document a parent is asked to agree to, so a number in
-   them has to come from the same place the form reads. */
-const zemaCount = subjectsFor('zema').length;
+const B = PRICING.bible;
 const bibleCount = subjectsFor('bible').length;
-
-/* A price for a course nobody can enrol in is an offer we are not making.
-   The Zema figure stays listed — it is the price when the course opens —
-   but it says so, rather than quoting a number and letting a parent
-   discover at registration that the course is closed. */
-const zemaShut = {
-  am: TRACKS.zema.enrollable ? '' : ' <b>(ገና አልተከፈተም — ትምህርቶቹ ሲዘጋጁ ምዝገባ ይጀምራል።)</b>',
-  en: TRACKS.zema.enrollable ? '' : ' <b>(Not open yet — enrolment begins when the lessons are recorded.)</b>'
-};
-
 const ROWS = {
   am: [
     `<b>የቅዱሳት መጻሕፍት ትምህርት</b> — <b>$${B.monthlyUSD} በወር</b>፤ ${bibleCount}ቱንም ትምህርቶች ያካትታል፤ ${B.termMonths} ወር ኮርስ ስለሆነ በጠቅላላ $${B.termFullUSD}።`,
     `<b>የቅዱሳት መጻሕፍት ትምህርት — ሦስቱን ወር በአንድ ጊዜ</b> — <b>$${B.termPrepaidUSD}</b>፤ ከ$${B.termFullUSD} ይልቅ ስለሆነ $${B.termSavingUSD} ይቆጥባሉ።`,
-    `<b>የዜማ ትምህርት ቤት</b> — <b>$${Z.flatUSD}</b>፤ አንዱንም ይምረጡ ${zemaCount}ቱንም ዋጋው አንድ ነው። ከተመዘገቡ በኋላ ትምህርት መጨመር በአንዳንዱ $${Z.addSubjectUSD} ነው።${zemaShut.am}`,
     'ኮርሱ ሲጠናቀቅ በራሱ አይታደስም። እንደገና መቀጠል ከፈለጉ እርስዎ ይመርጣሉ።'
   ],
   en: [
     `<b>Bible study</b> — <b>$${B.monthlyUSD} per month</b>; all ${bibleCount} subjects, over a ${B.termMonths}-month course, so $${B.termFullUSD} in total.`,
     `<b>Bible study — three months prepaid</b> — <b>$${B.termPrepaidUSD}</b> instead of $${B.termFullUSD}, saving $${B.termSavingUSD}.`,
-    `<b>Zema school</b> — <b>$${Z.flatUSD}</b> whichever subjects are chosen; the price is the same for one subject or all ${zemaCount}. Adding a subject after enrolment is $${Z.addSubjectUSD} each.${zemaShut.en}`,
     'Nothing renews automatically. When the term ends you choose again.'
   ]
 };
