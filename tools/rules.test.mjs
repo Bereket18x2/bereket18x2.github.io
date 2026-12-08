@@ -270,8 +270,8 @@ for (const [label, patch] of [
     assertFails(setDoc(doc(AS('newbie'), 'users/newbie'), { ...newStudent, ...patch })));
 }
 await seed();
-await t('valid Zema enrollment is accepted', () =>
-  assertSucceeds(setDoc(doc(AS('newbie'), 'users/newbie'), {
+await t('new Zema enrollment is refused even with previously valid data', () =>
+  assertFails(setDoc(doc(AS('newbie'), 'users/newbie'), {
     ...newStudent, age: 21, track: 'zema', selectedSubjects: ['wudase']
   })));
 await seed();
@@ -810,10 +810,10 @@ await t('the teacher cannot delete an awkward exchange', () =>
 await t('nor can an admin', () =>
   assertFails(deleteDoc(doc(AS('admin1'), 'users/student1/questions/q2'))));
 
-console.log('\n=== adding a Zema subject is a REQUEST, not a purchase ===');
+console.log('\n=== retired Zema subject requests are read-only ===');
 await seed();
-await t('a parent can ask for subjects', () =>
-  assertSucceeds(setDoc(doc(AS('student1'), 'subjectRequests/student1'),
+await t('a parent cannot create a retired Zema subject request', () =>
+  assertFails(setDoc(doc(AS('student1'), 'subjectRequests/student1'),
     { uid: 'student1', subjects: ['wudase'], status: 'pending', requestedAt: serverTimestamp() })));
 await t('a parent cannot pre-mark it done', () =>
   assertFails(setDoc(doc(AS('student1'), 'subjectRequests/student1'),
@@ -824,15 +824,31 @@ await t('a parent cannot raise one for another child', () =>
 await t('an empty request is refused', () =>
   assertFails(setDoc(doc(AS('student1'), 'subjectRequests/student1'),
     { uid: 'student1', subjects: [], status: 'pending', requestedAt: serverTimestamp() })));
-await t('asking does NOT open the subjects', () =>
+await t('a parent cannot unlock retired subjects directly', () =>
   assertFails(updateDoc(doc(AS('student1'), 'users/student1'),
     { selectedSubjects: ['amestu', 'wudase'] })));
-await t('the assigned teacher can read the request', () =>
-  assertSucceeds(getDoc(doc(AS('teacher1'), 'subjectRequests/student1'))));
-await t('another teacher cannot', () =>
+// Seed a legacy document independently of the now-denied client writes.
+await env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'subjectRequests/student1'), {
+    uid: 'student1', subjects: ['wudase'], status: 'pending', requestedAt: new Date()
+  });
+});
+for (const [uid, role] of [
+  ['student1', 'the original parent'],
+  ['teacher1', 'the assigned teacher'],
+  ['admin1', 'an admin']
+]) {
+  await t(`${role} can read an existing legacy request`, async () => {
+    const request = await assertSucceeds(getDoc(doc(AS(uid), 'subjectRequests/student1')));
+    if (!request.exists()) throw new Error('Expected the seeded legacy request');
+  });
+}
+await t('another teacher cannot read the legacy request', () =>
   assertFails(getDoc(doc(AS('teacher2'), 'subjectRequests/student1'))));
-await t('the teacher can clear it once fulfilled', () =>
-  assertSucceeds(deleteDoc(doc(AS('teacher1'), 'subjectRequests/student1'))));
+await t('the assigned teacher cannot mark a legacy request fulfilled', () =>
+  assertFails(updateDoc(doc(AS('teacher1'), 'subjectRequests/student1'), { status: 'done' })));
+await t('the assigned teacher cannot clear a legacy request', () =>
+  assertFails(deleteDoc(doc(AS('teacher1'), 'subjectRequests/student1'))));
 
 /* The money lives in /payments, not on the child's document. A parish may
    need receipts for years; COPPA argues for deleting a child's record
